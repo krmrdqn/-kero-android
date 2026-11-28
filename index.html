@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1769e0">
+<title>kero.com — Al, sat, keşfet</title>
+<style>
+:root{--blue:#1769e0;--ink:#172033;--muted:#687386;--bg:#f4f6fa;--line:#e7ebf2;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+header{background:var(--white);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.top{max-width:900px;margin:auto;padding:15px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1.3px;color:var(--blue)}.logo span{color:#172033}
+.pill{border:0;border-radius:12px;background:var(--blue);color:white;padding:11px 14px;font-weight:750}
+.wrap{max-width:900px;margin:auto;padding:16px}
+h1{font-size:24px;line-height:1.2;margin:10px 0 6px;letter-spacing:-.6px}.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.search{display:flex;background:white;border:1px solid var(--line);border-radius:14px;padding:5px;gap:5px;box-shadow:0 3px 12px #17203308}
+.search input{border:0;outline:0;min-width:0;flex:1;padding:10px;font-size:15px;background:transparent}
+.search button{border:0;background:var(--blue);color:white;border-radius:10px;padding:0 16px;font-weight:700}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}.sectionhead h2{font-size:18px;margin:0}.sectionhead small{color:var(--muted)}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.cat{background:white;border:1px solid var(--line);border-radius:14px;padding:13px 5px;text-align:center;font-size:12px;font-weight:700;cursor:pointer}
+.cat .emoji{display:block;font-size:25px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;min-width:0}
+.photo{height:125px;background:linear-gradient(135deg,#e8effb,#dce6f7);display:grid;place-items:center;font-size:45px;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover}
+.fav{position:absolute;right:9px;top:9px;border:0;border-radius:50%;width:32px;height:32px;background:#ffffffed;font-size:18px}
+.info{padding:11px}.title{font-size:13px;line-height:1.35;height:35px;overflow:hidden}.price{font-weight:850;color:var(--blue);font-size:16px;margin-top:8px}.meta{font-size:11px;color:var(--muted);margin-top:5px}
+nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:4}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;font-weight:650;display:grid;gap:3px;justify-items:center}nav b{font-size:19px}
+.empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);background:white;border-radius:14px}
+.modal{position:fixed;inset:0;background:#10182888;z-index:10;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}.sheet{background:white;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:20px;max-height:90vh;overflow:auto}
+.sheet h2{margin:0 0 14px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;background:white}.field textarea{min-height:75px}
+.actions{display:flex;gap:9px;margin-top:16px}.actions button{flex:1;padding:13px;border-radius:11px;border:1px solid var(--line);font-weight:750;background:white}.actions .primary{background:var(--blue);color:white;border-color:var(--blue)}
+.notice{font-size:12px;color:var(--muted);line-height:1.45;margin-top:14px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:160px}.cats{grid-template-columns:repeat(8,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo">kero<span>.com</span></div><button class="pill" onclick="openModal()">＋ İlan ver</button></div></header>
+<main class="wrap">
+<h1>Aradığını bul, istediğini sat.</h1><p class="sub">kero.com’da binlerce fırsatı keşfet.</p>
+<div class="search"><input id="q" placeholder="Ne aramıştın? Örn. telefon, araba..." oninput="render()"><button onclick="render()">Ara</button></div>
+<div class="sectionhead"><h2>Kategoriler</h2><small>Hepsini keşfet →</small></div>
+<div class="cats" id="cats"></div>
+<div class="sectionhead"><h2 id="listingTitle">Öne çıkan ilanlar</h2><small id="count"></small></div>
+<div class="grid" id="listings"></div>
+<p class="notice">Bu, kero.com’un ilk çalışan taslak sürümüdür. Şimdilik eklediğin ilanlar bu cihazın tarayıcısında saklanır; gerçek kullanıcı hesapları, sunucu ve mesajlaşma sonraki aşamada eklenecek.</p>
+</main>
+<nav>
+<button onclick="clearFilter()"><b>⌂</b>Ana sayfa</button>
+<button onclick="alert('Favoriler özelliğini sonraki sürümde ekleyeceğiz.')"><b>♡</b>Favoriler</button>
+<button onclick="openModal()"><b>＋</b>İlan ver</button>
+<button onclick="alert('Hesap oluşturma sonraki aşamada eklenecek.')"><b>♙</b>Hesabım</button>
+</nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="sheet"><h2>Yeni ilan oluştur</h2>
+<div class="field"><label>İlan başlığı</label><input id="newTitle" placeholder="Örn. Temiz kullanılmış telefon"></div>
+<div class="field"><label>Kategori</label><select id="newCategory"></select></div>
+<div class="field"><label>Fiyat (TL)</label><input id="newPrice" type="number" min="0" placeholder="Örn. 12500"></div>
+<div class="field"><label>Şehir / İlçe</label><input id="newLocation" placeholder="Örn. Ankara / Çankaya"></div>
+<div class="field"><label>Açıklama</label><textarea id="newDesc" placeholder="Ürünün veya ilanın özelliklerini yaz..."></textarea></div>
+<div class="field"><label>Fotoğraf (isteğe bağlı)</label><input id="newPhoto" type="file" accept="image/*"></div>
+<div class="actions"><button onclick="closeModal()">Vazgeç</button><button class="primary" onclick="addListing()">İlanı yayınla</button></div>
+</div></div>
+<script>
+const categories=[
+["Vasıta","🚗"],["Emlak","🏠"],["Elektronik","📱"],["Ev & Yaşam","🛋️"],
+["Moda","👕"],["İş & Hizmet","🧰"],["Anne & Çocuk","🧸"],["Diğer","📦"]
+];
+let selected="Tümü";
+let listings=[
+{title:"2021 model şehir otomobili",category:"Vasıta",price:785000,location:"Ankara / Çankaya",desc:"Bakımlı, temiz aile aracı.",emoji:"🚙"},
+{title:"Merkezi konumda 2+1 daire",category:"Emlak",price:3250000,location:"İstanbul / Kadıköy",desc:"Aydınlık ve kullanışlı daire.",emoji:"🏡"},
+{title:"Akıllı telefon — 128 GB",category:"Elektronik",price:14500,location:"İzmir / Bornova",desc:"Sorunsuz, kutulu telefon.",emoji:"📱"},
+{title:"Modern çalışma masası",category:"Ev & Yaşam",price:3200,location:"Bursa / Nilüfer",desc:"Az kullanılmış çalışma masası.",emoji:"🪑"}
+];
+function money(n){return Number(n).toLocaleString("tr-TR")+" TL"}
+function drawCats(){
+ document.getElementById("cats").innerHTML=categories.map(([n,e])=>`<button class="cat" onclick="filter('${n}')"><span class="emoji">${e}</span>${n}</button>`).join("");
+ document.getElementById("newCategory").innerHTML=categories.map(([n])=>`<option>${n}</option>`).join("");
+}
+function render(){
+ const q=document.getElementById("q").value.toLocaleLowerCase("tr-TR");
+ const data=listings.filter(x=>(selected==="Tümü"||x.category===selected)&&(`${x.title} ${x.category} ${x.location} ${x.desc}`).toLocaleLowerCase("tr-TR").includes(q));
+ document.getElementById("listingTitle").textContent=selected==="Tümü"?"Öne çıkan ilanlar":selected+" ilanları";
+ document.getElementById("count").textContent=data.length+" ilan";
+ document.getElementById("listings").innerHTML=data.length?data.map((x,i)=>`<article class="card"><div class="photo">${x.photo?`<img src="${x.photo}" alt="">`:x.emoji||"📦"}<button class="fav" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button></div><div class="info"><div class="title">${escapeHtml(x.title)}</div><div class="price">${money(x.price)}</div><div class="meta">${escapeHtml(x.location)}</div></div></article>`).join(""):`<div class="empty">Bu aramayla eşleşen ilan bulunamadı.</div>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function filter(c){selected=c;render();window.scrollTo({top:0,behavior:"smooth"})}
+function clearFilter(){selected="Tümü";document.getElementById("q").value="";render();window.scrollTo({top:0,behavior:"smooth"})}
+function openModal(){document.getElementById("modal").classList.add("open")}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+function addListing(){
+ const title=document.getElementById("newTitle").value.trim(),price=Number(document.getElementById("newPrice").value);
+ if(!title||!price||price<0){alert("Lütfen ilan başlığını ve geçerli fiyatı gir.");return}
+ const file=document.getElementById("newPhoto").files[0],category=document.getElementById("newCategory").value;
+ const item={title,category,price,location:document.getElementById("newLocation").value.trim()||"Konum belirtilmedi",desc:document.getElementById("newDesc").value.trim(),emoji:categories.find(c=>c[0]===category)?.[1]||"📦"};
+ const save=photo=>{if(photo)item.photo=photo;listings.unshift(item);try{localStorage.setItem("keroListings",JSON.stringify(listings))}catch(e){}closeModal();["newTitle","newPrice","newLocation","newDesc","newPhoto"].forEach(id=>document.getElementById(id).value="");selected="Tümü";render();alert("İlan taslağa eklendi! Bu sürümde yalnızca bu cihazda görünür.")};
+ if(file){const reader=new FileReader();reader.onload=()=>save(reader.result);reader.readAsDataURL(file)}else save("");
+}
+try{const saved=JSON.parse(localStorage.getItem("keroListings")||"[]");if(saved.length)listings=saved.concat(listings)}catch(e){}
+drawCats();render();
+</script>
+</body></html>
